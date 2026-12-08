@@ -88,6 +88,7 @@ Several open-source HTTP forward proxies have been developed over the years, eac
 | 1994 | **CERN httpd**       | The first web proxy. Built at CERN by Ari Luotonen, it gave clients behind firewalls access to the web and introduced HTTP caching. Development ended in 1996. |
 | 1996 | **Apache mod_proxy** | A proxy module for the Apache HTTP Server, first included experimentally in Apache 1.1. Supports both forward and reverse proxying. |
 | 1996 | **Squid**            | The most widely used open-source caching forward proxy. Forked from the Harvest object cache. Supports HTTP, HTTPS (via CONNECT), FTP, and access control lists. See [Squid Forward Proxy](30-squid-forward-proxy.md) for a hands-on lab. |
+| 2000 | **CCProxy**          | A Windows-based forward proxy for internet sharing and access control in small office and home networks. Closed-source. |
 | 2000 | **Tinyproxy**        | A lightweight, fast HTTP proxy designed for environments with limited system resources. Supports basic filtering and access control but not caching. |
 | 2001 | **Privoxy**          | A non-caching, privacy-enhancing filtering proxy. Originated from Internet Junkbuster. Removes ads, trackers, and unwanted headers. Formerly bundled with Tor. |
 | 2010 | **mitmproxy**        | An interactive TLS-capable intercepting proxy for developers and penetration testers. Lets users inspect, modify, and replay HTTP/HTTPS traffic in real time. |
