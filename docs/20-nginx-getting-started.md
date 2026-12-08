@@ -1,4 +1,4 @@
-# Nginx
+# Nginx Getting Started
 
 **Nginx** (pronounced "engine x," stylized as NGINX or nginx) is a high-performance, open-source web server created by Igor Sysoev and publicly released in 2004. It is released under the 2-clause BSD license and is one of the most widely used web servers today.
 
@@ -6,19 +6,7 @@
 
 Nginx runs on a wide range of operating systems, including Windows, Linux, macOS, BSD, Solaris, AIX, and HP-UX.
 
-## Installing Nginx
-
-There are several ways to install Nginx on Ubuntu, depending on your requirements and how you want to manage updates.
-
-- Install Nginx from Source (Custom Build)
-- Install Nginx from the Official Nginx Repository
-- Install Nginx from Ubuntu's Default Repository (APT)
-- Install Nginx using Snap
-- Install Nginx using Docker
-
-We will install Nginx using Docker.
-
-## Installing Nginx on Docker
+## Installing Nginx with Docker
 
 Make sure that Docker Engine is installed on your operating system. Docker is available on many platforms, including Windows, macOS, and Linux. See the [official Docker installation guide](https://docs.docker.com/engine/install/) for details.
 
@@ -52,7 +40,7 @@ Use the `docker ps` command to check if the `my-nginx` container is running:
 
 Access the Nginx web server by visiting http://localhost:8080.
 
-<img src="../pics/nginx_start.jpg" alt="segment" width="600">
+<img src="../pics/nginx_start.jpg" alt="Nginx default welcome page" width="600">
 
 ### Default Startup Command (`daemon off`)
 
@@ -108,7 +96,7 @@ http {
 }
 ```
 
-Note the `include /etc/nginx/conf.d/*.conf` directive — it loads additional configuration files from the `conf.d` directory. These files are used for site-specific configurations such as individual domains, reverse proxy setups, and more.
+Note the `include /etc/nginx/conf.d/*.conf` directive — it loads additional configuration files from the `conf.d` directory. These files are used for site-specific configurations such as individual server blocks.
 
 To verify which configurations are active, run:
 
@@ -140,12 +128,9 @@ server {
 }
 ```
 
-The **root directory** is the location on the server's filesystem where Nginx looks for files to serve when handling requests for static content. It is defined using the `root` directive inside a `server` or `location` block in the Nginx configuration file.
+The **root directory** is the location on the server's filesystem where Nginx looks for files to serve when handling requests for static content. It is defined using the `root` directive inside a `server` or `location` block.
 
-The default root directory varies by system but is commonly:
-
-- Debian/Ubuntu: `/var/www/html`
-- CentOS/RHEL: `/usr/share/nginx/html`
+In the official Nginx Docker image, the default root directory is `/usr/share/nginx/html`. On a native Debian/Ubuntu installation, it is typically `/var/www/html`.
 
 ## Nginx Container with Volume Mounts
 
@@ -161,13 +146,13 @@ Inside this directory, create the following files:
 
     nginx_dir/
     │── index.html
-    │── nginx.conf
+    │── default.conf
 
 The `index.html` file serves as the main page of the Nginx web server:
 
-    nano index.html
-
 ```html
+<!-- index.html -->
+
 <!DOCTYPE html>
 <html>
   <head>
@@ -180,17 +165,17 @@ The `index.html` file serves as the main page of the Nginx web server:
 </html>
 ```
 
-The `nginx.conf` file contains the Nginx site configuration:
+The `default.conf` file contains the site configuration (this replaces the default server block inside the container):
 
 ```nginx
-# nginx.conf
+# default.conf
 
 server {
-listen       80;
-server_name  localhost;
+    listen       80;
+    server_name  localhost;
 
-root   /usr/share/nginx/html;
-index  index.html;
+    root   /usr/share/nginx/html;
+    index  index.html;
 }
 ```
 
@@ -198,15 +183,15 @@ Start the `my-nginx` container and mount the newly created directory as a volume
 
     docker run --name my-nginx \
         -v $(pwd):/usr/share/nginx/html \
-        -v $(pwd)/nginx.conf:/etc/nginx/conf.d/default.conf \
+        -v $(pwd)/default.conf:/etc/nginx/conf.d/default.conf \
         -d -p 8080:80 \
         nginx:1.30.8
 
 Access the Nginx web server by visiting http://localhost:8080.
 
-<img src="../pics/nginx_custom.jpg" alt="segment" width="700">
+<img src="../pics/nginx_custom.jpg" alt="Custom Nginx page served from volume mount" width="700">
 
-Because the website files live on the host (not inside the container), you can now edit `index.html` or `nginx.conf` with any text editor and the changes persist even if the container is stopped or removed.
+Because the website files live on the host (not inside the container), you can now edit `index.html` or `default.conf` with any text editor and the changes persist even if the container is stopped or removed.
 
 ## Managing the Container
 
@@ -224,7 +209,7 @@ Because the website files live on the host (not inside the container), you can n
 | Reload Nginx config (no downtime) | `docker exec my-nginx nginx -s reload` |
 | Restart the entire container | `docker restart my-nginx` |
 
-> **Tip:** After editing `nginx.conf` on the host, run `docker exec my-nginx nginx -s reload` to apply the changes without downtime. After editing `index.html`, simply refresh the browser — Nginx reads the file from disk on each request, so no reload is needed.
+> **Tip:** After editing `default.conf` on the host, run `docker exec my-nginx nginx -s reload` to apply the changes without downtime. After editing `index.html`, simply refresh the browser — Nginx reads the file from disk on each request, so no reload is needed.
 
 **Removing the container:**
 
@@ -236,5 +221,142 @@ Because the website files live on the host (not inside the container), you can n
 
 ---
 
-[← Previous: HTTP Entity Headers](19-http-entity-headers.md) | [Next: Nginx HTTP/1.1 Connections →](21-nginx-http1-connections.md)
+## Nginx Process Architecture
 
+The `nginx.conf` shown above contains two directives — `worker_processes` and `worker_connections` — that control how Nginx handles traffic. To understand what they do, it helps to know how Nginx is structured internally.
+
+### Master and Worker Processes
+
+When Nginx starts, it creates two kinds of processes:
+
+```
+                    ┌── Worker 1  (handles client connections)
+Master process ─────┼── Worker 2  (handles client connections)
+                    └── Worker 3  (handles client connections)
+```
+
+- **Master process** — The supervisor. It reads the configuration, opens the listening ports (such as port 80), and launches the workers. The master never handles client requests itself — it only manages the workers.
+
+- **Worker processes** — The workhorses. Each worker accepts client connections, reads requests, serves files, and sends responses. Workers run independently of each other and each one can handle many connections at the same time.
+
+Depending on the configuration, Nginx may also create auxiliary processes such as the **cache manager** and **cache loader** (used when disk-based caching is configured).
+
+The master process is typically PID 1 in the official Nginx Docker container. When you need to control Nginx at runtime, you send commands to the master:
+
+| Command | Signal | What happens |
+| --- | --- | --- |
+| `nginx -s reload` | SIGHUP | Start new workers with the updated configuration; old workers finish their current requests and exit gracefully. If the new configuration is invalid, Nginx keeps running with the old one. |
+| `nginx -s stop` | SIGTERM | Shut down immediately |
+| `nginx -s quit` | SIGQUIT | Finish serving current requests, then shut down |
+| `nginx -s reopen` | SIGUSR1 | Reopen log files (useful after log rotation) |
+
+#### How Many Workers?
+
+The `worker_processes` directive controls the number of workers. Setting it to `auto` lets Nginx choose based on the number of detected CPUs:
+
+```nginx
+worker_processes  auto;
+```
+
+> **Note:** `auto` counts logical CPUs (hardware threads), not necessarily physical cores. A 4-core CPU with hyper-threading would create 8 workers. Container CPU limits can also affect the count.
+
+By default, workers are **not** pinned to specific CPUs — the operating system decides where each worker runs. If you want to pin each worker to a CPU, add the `worker_cpu_affinity` directive:
+
+```nginx
+worker_processes  auto;
+worker_cpu_affinity  auto;
+```
+
+#### How Do Workers Receive Connections?
+
+The master process opens the listening sockets and the workers inherit them. Workers accept incoming connections directly — the master does not distribute traffic to them.
+
+By default, all workers share the same listening sockets. The `reuseport` option creates a separate socket per worker, letting the operating system kernel balance incoming connections across them:
+
+```nginx
+server {
+    listen 80 reuseport;
+}
+```
+
+### Event-Driven Model
+
+To understand why Nginx is fast, it helps to compare it with traditional web server designs.
+
+**Traditional approach:** Some web server architectures dedicate a process or thread to each active connection. For example, Apache's `prefork` MPM (Multi-Processing Module) keeps a pool of processes, each handling one connection at a time. This is straightforward, but under high concurrency each process consumes memory and the CPU spends time switching between them.
+
+> **Note:** Modern Apache (2.4+) typically defaults to the `event` MPM, which uses an event-driven model similar to Nginx. The `prefork` comparison above illustrates the traditional process-per-connection model that Nginx was designed to improve upon.
+
+**Nginx approach:** Each worker runs a single-threaded **event loop**. Instead of dedicating itself to one connection, the worker juggles many connections at once.
+
+<img src="../pics/nginx-event.png" alt="segment" width="600">
+
+> **Analogy:** Think of a worker as a waiter in a restaurant. Instead of standing at one table waiting for the customer to decide, the waiter takes an order at table 1, checks if table 2's food is ready, seats a new customer at table 3, then comes back to table 1. One waiter can serve many tables by responding to whoever needs attention right now.
+
+In technical terms, the event loop is a continuous cycle:
+
+1. **Wait** for the operating system to signal that something is ready (e.g., "data arrived on a socket" or "a socket is ready to write")
+2. **Process** each ready event — read the request, send the response, forward to a backend
+3. **Move on** — if an operation cannot proceed immediately (e.g., the client hasn't sent all the data yet), the worker saves its place and handles other connections in the meantime
+
+This is called **non-blocking I/O**. The worker asks the operating system (via mechanisms like `epoll` on Linux or `kqueue` on macOS/BSD) to notify it when any of its connections need attention. Between notifications, the worker handles other connections instead of sitting idle.
+
+The result: a single worker can manage **thousands of concurrent connections** using very little memory — each connection is just a small data structure, not an entire process or thread. Multiple workers then run in parallel across CPUs, multiplying that capacity.
+
+> **Note:** Network I/O is non-blocking, but certain operations — such as reading large files from disk — can still block the event loop. Nginx can use auxiliary [thread pools](https://nginx.org/en/docs/ngx_core_module.html#thread_pool) to offload such operations so the event loop stays responsive.
+
+### `worker_connections`
+
+The `worker_connections` directive sets the maximum number of simultaneous connections a single worker can hold open:
+
+```nginx
+events {
+    worker_connections  1024;
+}
+```
+
+> **Note:** The Nginx built-in default is 512. The value 1024 shown above comes from the packaged configuration in the official Docker image.
+
+The theoretical maximum total connections is:
+
+```
+max connections = worker_processes × worker_connections
+```
+
+For example, 4 workers × 1024 connections = 4,096 simultaneous connections.
+
+In practice, the actual capacity may be lower due to operating system limits on open files (`worker_rlimit_nofile`), uneven distribution of connections among workers, and available system memory.
+
+When Nginx acts as a reverse proxy, each actively proxied request uses **two** connection slots — one from the client to Nginx, and one from Nginx to the backend server. So the theoretical client capacity is roughly half:
+
+```
+max clients (reverse proxy) ≈ worker_processes × worker_connections / 2
+```
+
+<img src="../pics/nginx-reverse.png" alt="Nginx reverse proxy connection slots" width="600">
+
+> **Note:** Reverse proxying is outside the scope of this guide. For hands-on reverse proxy configuration, see [Web Infrastructure](https://github.com/ManiAm/web-infrastructure).
+
+This is a simplified estimate. The actual number depends on the workload: when serving static files or cached responses, only the client-side connection is used. Keep-alive connections, HTTP/2 multiplexing, and connection reuse also affect the real capacity.
+
+### Shared Memory Between Workers
+
+Each worker process runs in its own memory space and maintains its own runtime state. For example, without shared configuration, each worker independently tracks its own connection counts and health-check results — they cannot see each other's data.
+
+Some features need all workers to share a common view — for example, rate limiting needs a single counter that all workers update, not separate counters per worker. For this, Nginx provides **shared memory zones**: blocks of memory that all workers can read and write.
+
+<img src="../pics/shared-memory.png" alt="segment" width="550">
+
+Different Nginx modules use different directives to set up shared memory:
+
+| Feature | Directive | What is shared |
+| --- | --- | --- |
+| Load balancing | `zone` | Backend server state (connections, health) |
+| Request rate limiting | `limit_req_zone` | Request counts per client/key |
+| Connection limiting | `limit_conn_zone` | Active connection counts per client/key |
+| HTTP caching | `proxy_cache_path` (`keys_zone`) | Cache keys and metadata |
+| TLS session caching | `ssl_session_cache` | TLS session data for resumption |
+
+---
+
+[← Previous: HTTP Entity Headers](19-http-entity-headers.md) | [Next: Nginx HTTP/1.1 Connections →](21-nginx-http1-connections.md)
