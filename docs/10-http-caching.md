@@ -16,7 +16,7 @@ The most familiar cache is the one built into your web browser. It stores respon
 
 ### Proxy Cache (Shared)
 
-Intermediaries such as proxy servers often maintain their own caches. When one user fetches a resource, the proxy stores a copy of the response. If another user behind the same proxy requests the same resource and the stored response is still fresh, the proxy serves it directly without contacting the origin server. Because many users share this cache, it is called a **shared cache**. This is particularly useful within organizations where many employees access the same resources.
+A forward proxy can also maintain its own cache. When one user fetches a resource, the proxy stores a copy of the response. If another user behind the same proxy requests the same resource and the stored response is still fresh, the proxy serves it directly without contacting the origin server. Because many users share this cache, it is called a **shared cache**. This is particularly useful within organizations where many employees access the same resources.
 
 <img src="../pics/impact-of-caching-on-http-request-response-chain.png" alt="Impact of caching on the HTTP request/response chain" width="550">
 
@@ -26,7 +26,9 @@ The diagram above shows how a shared cache short-circuits the request/response c
 
 ### Server Cache
 
-A web server can also act as an HTTP cache. When placed in front of an application server, it stores copies of HTTP responses and serves them directly on subsequent requests — without forwarding them to the application server. The server controls caching behavior through standard HTTP headers like `Cache-Control` and `Expires`, and the cache uses the same freshness, staleness, and revalidation rules described in this chapter.
+A **reverse proxy** can sit in front of an application server and cache HTTP responses. When a request arrives for a resource that is already cached and still fresh, the reverse proxy serves it directly — without forwarding the request to the application server. The same HTTP caching headers (`Cache-Control`, `Expires`) and the same freshness, staleness, and revalidation rules described in this chapter apply.
+
+> **Note:** Reverse proxying is outside the scope of this guide. For a hands-on example of server-side content caching with Nginx, see [Nginx Content Caching](https://github.com/ManiAm/web-infrastructure/blob/master/docs/16_nginx_content_caching.md).
 
 > **Note:** Server-level HTTP caching is different from **application-level caching**. An application might cache database query results or computed data in memory (e.g., using an in-memory store) to avoid repeating expensive operations. That is a performance optimization internal to the application — it does not involve HTTP headers, freshness lifetimes, or any of the HTTP caching mechanisms described here.
 
