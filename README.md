@@ -2,6 +2,8 @@
 
 A walkthrough of the World Wide Web and HTTP — how the Web is put together, how requests and responses move, and how caching, proxies, cookies, and security fit in.
 
+> **See also:** [Web Infrastructure](https://github.com/ManiAm/web-infrastructure) — reverse proxying, load balancing, content caching, and other server-side topics that build on the HTTP concepts covered here.
+
 ## The Web
 
 | # | Topic | Description |
