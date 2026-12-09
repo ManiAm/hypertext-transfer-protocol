@@ -28,7 +28,7 @@ The diagram above shows how a shared cache short-circuits the request/response c
 
 A **reverse proxy** can sit in front of an application server and cache HTTP responses. When a request arrives for a resource that is already cached and still fresh, the reverse proxy serves it directly — without forwarding the request to the application server. The same HTTP caching headers (`Cache-Control`, `Expires`) and the same freshness, staleness, and revalidation rules described in this chapter apply.
 
-> **Note:** Reverse proxying is outside the scope of this guide. For a hands-on example of server-side content caching with Nginx, see [Nginx Content Caching](https://github.com/ManiAm/web-infrastructure/blob/master/docs/16_nginx_content_caching.md).
+> **Note:** Reverse proxying is outside the scope of this guide. For a hands-on example of server-side content caching with Nginx, see [Nginx Content Caching](https://github.com/ManiAm/web-infrastructure/blob/master/docs/24_nginx_content_caching.md).
 
 > **Note:** Server-level HTTP caching is different from **application-level caching**. An application might cache database query results or computed data in memory (e.g., using an in-memory store) to avoid repeating expensive operations. That is a performance optimization internal to the application — it does not involve HTTP headers, freshness lifetimes, or any of the HTTP caching mechanisms described here.
 
