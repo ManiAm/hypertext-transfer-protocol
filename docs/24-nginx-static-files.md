@@ -8,20 +8,26 @@ For the theory behind caching headers like `Cache-Control`, `ETag`, and `Expires
 
 Create a working directory:
 
-    mkdir nginx-static
-    cd nginx-static
+```bash
+mkdir nginx-static
+cd nginx-static
+```
 
 Inside this directory, create the following structure:
 
-    nginx-static/
-    ├── default.conf
-    └── content/
-        ├── index.html
-        └── style.css
+```text
+nginx-static/
+├── default.conf
+└── content/
+    ├── index.html
+    └── style.css
+```
 
 Create the content directory and files:
 
-    mkdir content
+```bash
+mkdir content
+```
 
 ```html
 <!-- content/index.html -->
@@ -65,14 +71,18 @@ This is the simplest configuration — Nginx serves files from the `root` direct
 
 ## Running the Container
 
-    docker run -d --name nginx-static -p 8087:80 \
-        -v "$(pwd)/content:/usr/share/nginx/html:ro" \
-        -v "$(pwd)/default.conf:/etc/nginx/conf.d/default.conf:ro" \
-        nginx:1.30.8
+```bash
+docker run -d --name nginx-static -p 8087:80 \
+    -v "$(pwd)/content:/usr/share/nginx/html:ro" \
+    -v "$(pwd)/default.conf:/etc/nginx/conf.d/default.conf:ro" \
+    nginx:1.30.8
+```
 
 Verify the server is running:
 
-    curl http://localhost:8087/
+```bash
+curl http://localhost:8087/
+```
 
 You should see the HTML content of `index.html`.
 
@@ -84,7 +94,7 @@ Request the stylesheet and inspect the response headers:
 curl -I http://localhost:8087/style.css
 ```
 
-```
+```http
 HTTP/1.1 200 OK
 Server: nginx/1.30.8
 Content-Type: text/css
@@ -127,7 +137,9 @@ The `expires 30d` directive tells Nginx to add both `Cache-Control: max-age=2592
 
 Reload the configuration:
 
-    docker exec nginx-static nginx -s reload
+```bash
+docker exec nginx-static nginx -s reload
+```
 
 Now request the stylesheet again:
 
@@ -135,7 +147,7 @@ Now request the stylesheet again:
 curl -I http://localhost:8087/style.css
 ```
 
-```
+```http
 HTTP/1.1 200 OK
 Server: nginx/1.30.8
 Content-Type: text/css

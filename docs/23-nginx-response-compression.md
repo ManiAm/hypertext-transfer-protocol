@@ -10,13 +10,17 @@ Compression works best on **text-based content** — HTML, CSS, JavaScript, JSON
 
 Create a working directory:
 
-    mkdir nginx-compression
-    cd nginx-compression
+```bash
+mkdir nginx-compression
+cd nginx-compression
+```
 
 Inside this directory, create the following structure:
 
-    nginx-compression/
-    └── default.conf
+```text
+nginx-compression/
+└── default.conf
+```
 
 ### Nginx Configuration
 
@@ -53,13 +57,17 @@ server {
 
 ### Running the Container
 
-    docker run -d --name nginx-compression -p 8090:80 \
-        -v "$(pwd)/default.conf:/etc/nginx/conf.d/default.conf:ro" \
-        nginx:1.30.8
+```bash
+docker run -d --name nginx-compression -p 8090:80 \
+    -v "$(pwd)/default.conf:/etc/nginx/conf.d/default.conf:ro" \
+    nginx:1.30.8
+```
 
 Verify the server is running by requesting the default page:
 
-    curl http://localhost:8090/
+```bash
+curl http://localhost:8090/
+```
 
 You should see the default Nginx welcome page HTML.
 
@@ -71,7 +79,7 @@ Send a HEAD request (`-I`) without an `Accept-Encoding` header:
 curl -I http://localhost:8090/
 ```
 
-```
+```http
 HTTP/1.1 200 OK
 Server: nginx/1.30.8
 Content-Type: text/html
@@ -110,7 +118,7 @@ Now send the same request, but tell the server the client supports gzip:
 curl -I -H "Accept-Encoding: gzip" http://localhost:8090/
 ```
 
-```
+```http
 HTTP/1.1 200 OK
 Server: nginx/1.30.8
 Content-Type: text/html

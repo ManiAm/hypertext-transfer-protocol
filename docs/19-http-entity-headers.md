@@ -24,7 +24,7 @@ Entity headers most often appear in responses, but they also appear in requests 
 
 Specifies the **media type** of the body — telling the recipient whether it is HTML, JSON, an image, or any other format. In responses, it describes the content being sent; in requests (such as `POST`), it tells the server what type of data the client is sending.
 
-```
+```http
 Content-Type: text/html; charset=utf-8
 Content-Type: application/json
 Content-Type: multipart/form-data; boundary=something
@@ -38,7 +38,7 @@ Content-Type: multipart/form-data; boundary=something
 
 Indicates any compression or transformation applied to the content. The recipient uses this header to decompress the body. This is an **end-to-end** encoding — it stays in place for the entire journey from sender to final recipient, unlike `Transfer-Encoding` which is hop-by-hop.
 
-```
+```http
 Content-Encoding: gzip
 Content-Encoding: br
 ```
@@ -51,7 +51,7 @@ Content-Encoding: br
 
 Specifies the size of the message body in bytes (octets). The recipient uses this to determine where the message ends, which is essential on [persistent connections](03-http-connections.md#complications-of-persistent-connections) where multiple messages share the same connection.
 
-```
+```http
 Content-Length: 348
 ```
 
@@ -63,7 +63,7 @@ When the body size is not known in advance (e.g., dynamically generated content)
 
 Specifies the natural language(s) intended for the audience of the content. Multiple languages can be listed if the content is intended for a multilingual audience.
 
-```
+```http
 Content-Language: en-US
 Content-Language: de-DE, en-CA
 ```
@@ -76,7 +76,7 @@ Language tags follow the format defined by [BCP 47](https://www.rfc-editor.org/i
 
 Provides the URL for the specific representation returned in the response body. This is useful when a resource is available at multiple URLs or in multiple formats.
 
-```
+```http
 Content-Location: /documents/foo.json
 ```
 
@@ -96,7 +96,7 @@ For example, if a client requests `https://example.com/documents/foo` with `Acce
 
 Indicates which portion of a resource the response body contains, used when the server sends a partial response (`206 Partial Content`) in answer to a [Range request](17-http-request-headers.md#range). The value specifies the byte range and total resource size:
 
-```
+```http
 Content-Range: bytes 0-1199/2000
 Content-Range: bytes 500-999/2000
 ```
@@ -109,7 +109,7 @@ The first example means: "This response contains bytes 0 through 1199 of a 2000-
 
 Lists the HTTP methods that the target resource supports. The server must include this header in a `405 Method Not Allowed` response so the client knows which methods are permitted.
 
-```
+```http
 Allow: GET, HEAD, POST
 ```
 
@@ -121,13 +121,13 @@ Two entity headers are central to the HTTP caching mechanism. They are introduce
 
 **`Expires`** — specifies a date and time after which the response should be considered stale. When both `Expires` and `Cache-Control: max-age` are present, `max-age` takes precedence. See [HTTP Caching — Expiration](10-http-caching.md#expiration).
 
-```
+```http
 Expires: Thu, 01 Dec 2025 16:00:00 GMT
 ```
 
 **`Last-Modified`** — indicates when the server believes the resource was last changed. Caches use this value in conditional requests via `If-Modified-Since` to avoid downloading unchanged content. See [HTTP Caching — Validation](10-http-caching.md#validation).
 
-```
+```http
 Last-Modified: Tue, 15 Nov 2024 12:45:26 GMT
 ```
 

@@ -12,23 +12,29 @@ We cover three scenarios:
 
 Create a working directory:
 
-    mkdir nginx-connections
-    cd nginx-connections
+```bash
+mkdir nginx-connections
+cd nginx-connections
+```
 
 Inside this directory, create the following structure:
 
-    nginx-connections/
-    ├── default.conf
-    └── content/
-        ├── index.html
-        ├── style.css
-        └── app.js
+```text
+nginx-connections/
+├── default.conf
+└── content/
+    ├── index.html
+    ├── style.css
+    └── app.js
+```
 
 We need **three separate files** so that the browser (or curl) has multiple resources to fetch for a single page. This is what lets us observe the difference between opening a new connection for each file versus reusing the same connection for all three.
 
 Create the content directory and files:
 
-    mkdir content
+```bash
+mkdir content
+```
 
 ```html
 <!-- content/index.html -->
@@ -77,14 +83,18 @@ server {
 
 ### Running the Container
 
-    docker run -d --name nginx-conn -p 8085:80 \
-        -v "$(pwd)/content:/usr/share/nginx/html:ro" \
-        -v "$(pwd)/default.conf:/etc/nginx/conf.d/default.conf:ro" \
-        nginx:1.30.8
+```bash
+docker run -d --name nginx-conn -p 8085:80 \
+    -v "$(pwd)/content:/usr/share/nginx/html:ro" \
+    -v "$(pwd)/default.conf:/etc/nginx/conf.d/default.conf:ro" \
+    nginx:1.30.8
+```
 
 Verify the server is running by requesting the page:
 
-    curl http://localhost:8085/
+```bash
+curl http://localhost:8085/
+```
 
 You should see the HTML content of `index.html`:
 
@@ -125,7 +135,7 @@ For each of the three resources, you will see the same cycle:
 
 **1. A new connection is opened** (notice the connection number increments each time):
 
-```
+```text
 * Connected to localhost (127.0.0.1) port 8085 (#0)   ← index.html
 ...
 * Connected to localhost (127.0.0.1) port 8085 (#1)   ← style.css
@@ -135,7 +145,7 @@ For each of the three resources, you will see the same cycle:
 
 **2. Both the request and response include `Connection: close`:**
 
-```
+```text
 > Connection: close        ← client asks to close after this response
 ...
 < Connection: close        ← server confirms it will close
@@ -143,7 +153,7 @@ For each of the three resources, you will see the same cycle:
 
 **3. The connection is closed before the next resource:**
 
-```
+```text
 * Closing connection 0
 ...
 * Closing connection 1
@@ -195,13 +205,13 @@ Compare this with Scenario 1 — the connection number stays `#0` for all three 
 
 **1. The connection is opened once:**
 
-```
+```text
 * Connected to localhost (127.0.0.1) port 8085 (#0)
 ```
 
 **2. After each response, the connection stays open** (not closed):
 
-```
+```text
 < Connection: keep-alive
 ...
 * Connection #0 to host localhost left intact
@@ -209,13 +219,13 @@ Compare this with Scenario 1 — the connection number stays `#0` for all three 
 
 **3. The second and third requests reuse the same connection:**
 
-```
+```text
 * Re-using existing connection! (#0) with host localhost
 * Connected to localhost (127.0.0.1) port 8085 (#0)
 > GET /style.css HTTP/1.1
 ```
 
-```
+```text
 * Re-using existing connection! (#0) with host localhost
 * Connected to localhost (127.0.0.1) port 8085 (#0)
 > GET /app.js HTTP/1.1
@@ -267,7 +277,7 @@ Note that the **third request** includes `Connection: close` to signal the serve
 
 The output contains **three complete HTTP responses**, one after another on the same connection:
 
-```
+```http
 HTTP/1.1 200 OK
 Server: nginx/1.30.8
 Content-Type: text/html

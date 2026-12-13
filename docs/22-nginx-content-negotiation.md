@@ -20,22 +20,28 @@ The [next chapter](23-nginx-response-compression.md) covers `Accept-Encoding` in
 
 Create a working directory:
 
-    cd ~
-    mkdir conneg-lab
-    cd conneg-lab/
+```bash
+cd ~
+mkdir conneg-lab
+cd conneg-lab/
+```
 
 Inside this directory, create the following structure:
 
-    conneg-lab/
-    ├── default.conf          # Nginx configuration (private)
-    └── content/              # Public document root
-        ├── article.html      # HTML representation
-        ├── article.json      # JSON representation
-        └── article.xml       # XML representation
+```text
+conneg-lab/
+├── default.conf          # Nginx configuration (private)
+└── content/              # Public document root
+    ├── article.html      # HTML representation
+    ├── article.json      # JSON representation
+    └── article.xml       # XML representation
+```
 
 Create the content directory:
 
-    mkdir content
+```bash
+mkdir content
+```
 
 A single URI (`/article`) will return HTML, JSON, or XML depending on the `Accept` header the client sends.
 
@@ -109,10 +115,12 @@ How it works:
 
 Start the Nginx container, mounting the content directory and configuration as read-only bind mounts:
 
-    docker run -d --name conneg-lab -p 8888:80 \
-        -v "$(pwd)/content:/usr/share/nginx/html:ro" \
-        -v "$(pwd)/default.conf:/etc/nginx/conf.d/default.conf:ro" \
-        nginx:alpine
+```bash
+docker run -d --name conneg-lab -p 8888:80 \
+    -v "$(pwd)/content:/usr/share/nginx/html:ro" \
+    -v "$(pwd)/default.conf:/etc/nginx/conf.d/default.conf:ro" \
+    nginx:alpine
+```
 
 - `-v .../content:/usr/share/nginx/html:ro` mounts the content files as the document root.
 - `-v .../default.conf:/etc/nginx/conf.d/default.conf:ro` replaces the default Nginx server block with our configuration.
@@ -129,7 +137,7 @@ curl -s -i http://localhost:8888/article -H "Accept: text/html"
 
 Expected response — `Content-Type: text/html`, HTML body:
 
-```
+```http
 HTTP/1.1 200 OK
 Content-Type: text/html
 Vary: Accept
@@ -150,7 +158,7 @@ curl -s -i http://localhost:8888/article -H "Accept: application/json"
 
 Expected response — `Content-Type: application/json`, JSON body:
 
-```
+```http
 HTTP/1.1 200 OK
 Content-Type: application/json
 Vary: Accept
@@ -169,7 +177,7 @@ curl -s -i http://localhost:8888/article -H "Accept: application/xml"
 
 Expected response — `Content-Type: text/xml`, XML body:
 
-```
+```http
 HTTP/1.1 200 OK
 Content-Type: text/xml
 Vary: Accept

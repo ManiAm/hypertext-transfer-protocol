@@ -66,7 +66,7 @@ For example, to tunnel Telnet traffic through the firewall:
 
 **On the tunnel server (S1):**
 
-```
+```bash
 hts -F <telnet-server-ip>:23 80
 ```
 
@@ -74,7 +74,7 @@ This listens on port 80 (HTTP) and forwards extracted data to the Telnet server 
 
 **On the tunnel client (A3):**
 
-```
+```bash
 htc -F 1200 <S1-ip>:80
 ```
 
@@ -82,7 +82,7 @@ This listens on local port 1200 and tunnels traffic to S1 on port 80.
 
 **Connect through the tunnel:**
 
-```
+```bash
 telnet localhost 1200
 ```
 

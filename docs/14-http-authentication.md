@@ -57,20 +57,20 @@ Host: www.example.com
 
 **Step 2** — The server does not allow anonymous access, so it rejects the request with status `401 Unauthorized` and includes a `WWW-Authenticate` header. This header tells the client two things: which authentication scheme to use (Basic) and which **realm** the resource belongs to. A realm is a named protected area on the server — for example, `"Admin Area"`. Together, the server's origin and the realm form what the specification calls a **protection space**. The browser shows the realm name in the login dialog so the user knows which credentials to enter.
 
-```
+```http
 HTTP/1.1 401 Unauthorized
 WWW-Authenticate: Basic realm="Admin Area"
 ```
 
 **Step 3** — The user enters their username and password. The browser combines them with a colon separator, encodes the result in Base64, and resends the request with an `Authorization` header:
 
-```
+```http
 Authorization: Basic cm9sZjp0ZXN0
 ```
 
 The Base64 value decodes to the original credentials:
 
-```
+```text
 rolf:test  ───(Base64 encode)───>  cm9sZjp0ZXN0
 ```
 
@@ -100,14 +100,14 @@ Digest authentication (defined in RFC 7616) was designed to address Basic authen
 
 **Step 1** — The client requests a protected resource:
 
-```
+```http
 GET /admin/dashboard HTTP/1.1
 Host: www.example.com
 ```
 
 **Step 2** — The server rejects the request and sends back a challenge — a set of values the client must use to prove it knows the password:
 
-```
+```http
 HTTP/1.1 401 Unauthorized
 WWW-Authenticate: Digest realm="Admin Area", nonce="7f2a1b3c", algorithm=SHA-256, qop="auth"
 ```
@@ -128,7 +128,7 @@ Here is what each parameter means:
 
 The general formula for `qop=auth` with a non-session algorithm such as SHA-256 is:
 
-```
+```text
 H1 = hash(username:realm:password)
 H2 = hash(method:requestURI)
 
@@ -137,7 +137,7 @@ response = hash(H1:nonce:nc:cnonce:qop:H2)
 
 Substituting the values from this exchange:
 
-```
+```text
 H1 = SHA-256(rolf:Admin Area:test)
 H2 = SHA-256(GET:/admin/dashboard)
 
@@ -148,7 +148,7 @@ In plain English: `H1` hashes the user's identity and password. `H2` hashes the 
 
 **Step 4** — The client sends the computed digest along with all the values the server needs to verify it:
 
-```
+```http
 GET /admin/dashboard HTTP/1.1
 Host: www.example.com
 Authorization: Digest username="rolf", realm="Admin Area", uri="/admin/dashboard",
@@ -160,7 +160,7 @@ Notice that the password never appears in this header. The server receives every
 
 **Step 5** — The server looks up its stored credential verifier for user `rolf`, computes the same hash using the same inputs, and compares the result with the client's `response` value. If they match and the user is authorized, it returns the resource:
 
-```
+```http
 HTTP/1.1 200 OK
 ```
 
@@ -240,7 +240,7 @@ Conversely, the server can restrict caching to protect sensitive content:
 
 For example, a personalized dashboard might return:
 
-```
+```http
 HTTP/1.1 200 OK
 Content-Type: text/html
 Cache-Control: private, no-store

@@ -36,7 +36,7 @@ A server tells the browser to store a cookie by including a `Set-Cookie` header 
 
 The basic syntax is a name-value pair separated by an equals sign:
 
-```
+```http
 Set-Cookie: <cookie-name>=<cookie-value>
 ```
 
@@ -51,7 +51,7 @@ In practice, sticking to simple alphanumeric names and URL-safe values avoids mo
 
 **Setting multiple cookies:** Each cookie requires its own `Set-Cookie` header. Combining multiple cookies into a single comma-separated header is not valid:
 
-```
+```text
 ✓  Set-Cookie: theme=light
    Set-Cookie: sessionToken=abc123
 
@@ -66,7 +66,7 @@ The following diagram shows a complete cookie exchange between a client and serv
 
 The browser sends its first request:
 
-```
+```http
 GET /index.html HTTP/1.1
 Host: www.example.org
 ...
@@ -74,7 +74,7 @@ Host: www.example.org
 
 The server responds with two `Set-Cookie` headers:
 
-```
+```http
 HTTP/1.1 200 OK
 Content-Type: text/html
 Set-Cookie: theme=light
@@ -84,7 +84,7 @@ Set-Cookie: sessionToken=abc123
 
 When the browser makes its next request, it includes both cookies in a single `Cookie` request header:
 
-```
+```http
 GET /spec.html HTTP/1.1
 Host: www.example.org
 Cookie: theme=light; sessionToken=abc123
@@ -120,7 +120,7 @@ When `Domain` is omitted, the cookie becomes a **host-only cookie**: it is sent 
 
 The `Path` attribute controls **which URL paths** the browser should send the cookie with. Matching respects **slash boundaries** — a cookie with `Path=/docs` matches `/docs`, `/docs/`, and `/docs/web`, but does **not** match `/docs2` or `/docs-old`.
 
-```
+```http
 Set-Cookie: lu=Rg3; Domain=example.com; Path=/
 ```
 
@@ -149,7 +149,7 @@ These attributes control **how long** a cookie lives. There are two ways to set 
 
 If both are present, `Max-Age` takes precedence.
 
-```
+```http
 Set-Cookie: lu=Rg3; Expires=Thu, 01 Jan 2032 00:00:00 GMT
 Set-Cookie: lu=Rg3; Max-Age=3600
 ```
@@ -166,7 +166,7 @@ The first example expires on January 1, 2032. The second expires 3600 seconds (o
 
 To delete an existing cookie, the server sends a `Set-Cookie` header with the same name, domain, and path, but sets `Max-Age=0` (or an `Expires` date in the past). This tells the browser to discard it:
 
-```
+```http
 Set-Cookie: sessionToken=; Max-Age=0; Path=/
 ```
 
@@ -191,7 +191,7 @@ These two attributes act as flags — they have no value, and their presence alo
 - However, the browser still sends the cookie with HTTP requests initiated by JavaScript (e.g., `fetch` or `XMLHttpRequest`). `HttpOnly` prevents *reading* the cookie from script, not *sending* it with requests.
 - Important: `HttpOnly` does **not** prevent XSS attacks themselves — it only prevents the exfiltration of the cookie value via script.
 
-```
+```http
 Set-Cookie: sessionid=38afes7a8; HttpOnly; Secure; Path=/
 ```
 
@@ -223,7 +223,7 @@ The `SameSite` attribute uses the **site** definition above to control whether a
 | **`Lax`** | The cookie is sent for same-site requests **and** cross-site top-level navigations that use safe methods like GET (e.g., clicking a link). It is withheld from cross-site sub-requests such as images, iframes, and POST form submissions. This balances security and usability. |
 | **`None`** | The cookie is sent in both same-site and cross-site contexts. Requires the `Secure` attribute. Does not override third-party cookie blocking. Use this when you intentionally need cross-site delivery (e.g., embedded widgets). |
 
-```
+```http
 Set-Cookie: id=a3fWa; SameSite=Strict
 Set-Cookie: id=a3fWa; SameSite=Lax
 Set-Cookie: id=a3fWa; SameSite=None; Secure
@@ -251,7 +251,7 @@ There are two prefixes:
 - Must have `Path=/`.
 - If any condition is missing, the browser rejects the cookie.
 
-```
+```http
 Set-Cookie: __Host-sessionid=abc123; Secure; Path=/; HttpOnly
 Set-Cookie: __Secure-token=xyz789; Secure; Path=/
 ```
@@ -339,7 +339,7 @@ A third-party cookie is set by a domain other than the one the user is directly 
 
 Advertising companies exploit this by placing content — images, scripts, or tracking pixels — across many websites. For the third-party cookie to function in a cross-site context, it typically requires `SameSite=None; Secure`:
 
-```
+```http
 Set-Cookie: tracking_id=abc123; SameSite=None; Secure
 ```
 

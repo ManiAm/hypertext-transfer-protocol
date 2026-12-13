@@ -26,7 +26,7 @@ General headers apply to the message itself rather than to the content it carrie
 
 The `Cache-Control` header is the primary mechanism for controlling caching behavior in HTTP. It carries one or more comma-separated **directives** — short instructions that tell caches what they may or must do with a response:
 
-```
+```http
 Cache-Control: no-cache
 Cache-Control: max-age=3600
 Cache-Control: private, no-store
@@ -44,7 +44,7 @@ The `Connection` header controls connection management between two adjacent HTTP
 
 **1. Connection persistence:** Its most common values decide whether the connection stays open or closes after the current exchange:
 
-```
+```http
 Connection: keep-alive
 Connection: close
 ```
@@ -63,7 +63,7 @@ Connection: close
 
 The `Date` header records **when** the message was created — essentially a timestamp on every HTTP message. It uses a fixed-length format called **IMF-fixdate** (defined in RFC 9110), which is always expressed in UTC with the abbreviation `GMT`:
 
-```
+```http
 Date: Wed, 06 Aug 2003 16:43:50 GMT
 ```
 
@@ -80,7 +80,7 @@ Receivers must also accept two older date formats for backward compatibility:
 
 Before HTTP/1.1 introduced `Cache-Control`, HTTP/1.0 had no standard way to tell caches what to do. The `Pragma` header was the workaround. Its only standardized directive is `no-cache`:
 
-```
+```http
 Pragma: no-cache
 ```
 
@@ -99,7 +99,7 @@ The `Transfer-Encoding` header tells the recipient how the message body was **pa
 
 The most common value is `chunked`, which breaks the body into pieces, each prefixed with its size — useful when the server does not know the total body size in advance:
 
-```
+```http
 Transfer-Encoding: chunked
 Transfer-Encoding: gzip, chunked
 ```
@@ -137,7 +137,7 @@ If the server agrees, it responds with `101 Switching Protocols`:
 
 **Client request** (relevant headers):
 
-```
+```http
 GET /chat HTTP/1.1
 Host: example.com
 Connection: Upgrade
@@ -146,7 +146,7 @@ Upgrade: websocket
 
 **Server response** (relevant headers):
 
-```
+```http
 HTTP/1.1 101 Switching Protocols
 Connection: Upgrade
 Upgrade: websocket
@@ -164,7 +164,7 @@ After the `101` response, the connection is no longer HTTP — it becomes a two-
 
 An HTTP message often does not travel directly from client to server — it may pass through one or more **intermediaries** such as proxies and gateways. The `Via` header records this journey. Each intermediary that handles the message appends an entry with the HTTP version it received and its own identifier:
 
-```
+```http
 Via: 1.0 fred, 1.1 example.com (Apache/1.1)
 ```
 
@@ -192,7 +192,7 @@ The `Warning` header provided extra context about a message — particularly aro
 
 Each warning consisted of a three-digit code, the agent that generated it, and a human-readable message:
 
-```
+```http
 Warning: 110 anderson/1.3.37 "Response is stale"
 ```
 

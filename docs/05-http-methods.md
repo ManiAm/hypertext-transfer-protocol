@@ -89,7 +89,7 @@ The diagram shows the client sending a `PUT /users/42` request with the full use
 
 > With `PUT`, the client chooses the URL. With `POST`, the server chooses it.
 
-```
+```text
 PUT  /users/42   → "Store this user data at /users/42"
 POST /users      → "Create a new user; you decide the URL"
 ```
@@ -110,12 +110,12 @@ What happens behind the scenes depends on the server — the data may be permane
 
 The `OPTIONS` method asks the server "what can I do with this resource?" The server responds with the `Allow` header listing the permitted methods:
 
-```
+```http
 OPTIONS /users HTTP/1.1
 Host: example.com
 ```
 
-```
+```http
 HTTP/1.1 204 No Content
 Allow: GET, HEAD, POST, OPTIONS
 ```
@@ -148,7 +148,7 @@ The core HTTP methods above are all defined in RFC 9110. HTTP is designed to be 
 
 The `PATCH` method (defined in RFC 5789, 2010) updates *part* of a resource without replacing the whole thing. With `PUT`, you send the entire resource — even the fields that haven't changed. With `PATCH`, you send only what needs to change:
 
-```
+```text
 PUT  /users/42  → {"name": "Alice", "email": "alice@new.com"}   (full replacement)
 PATCH /users/42 → {"email": "alice@new.com"}                    (only the email changes)
 ```

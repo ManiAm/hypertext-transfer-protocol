@@ -42,7 +42,7 @@ Multiple intermediaries can be chained together. The HTTP standard uses the term
 
 Without a proxy, the client sends requests directly to the origin server:
 
-```
+```http
 GET /index.html HTTP/1.1
 Host: www.example.com
 Accept: text/html, */*
@@ -52,7 +52,7 @@ Connection: keep-alive
 
 When a forward proxy is configured, the client sends the same request to the proxy instead. The key difference is that the request uses the **absolute-form** request target (the full URL including the scheme and host) rather than just the path. This tells the proxy where to forward the request:
 
-```
+```http
 GET http://www.example.com/index.html HTTP/1.1
 Host: www.example.com
 Accept: text/html, */*

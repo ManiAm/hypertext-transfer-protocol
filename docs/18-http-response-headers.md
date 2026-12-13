@@ -21,7 +21,7 @@ The [previous chapter](17-http-request-headers.md) covered request headers. This
 
 Identifies the software handling the request on the server side — the response counterpart of the `User-Agent` request header. Proxies do not modify this header when forwarding; they use the `Via` header instead (see [HTTP General Headers](16-http-general-headers.md#via)).
 
-```
+```http
 Server: Apache/2.4.1 (Unix)
 Server: nginx/1.25.3
 ```
@@ -32,7 +32,7 @@ Server: nginx/1.25.3
 
 Tells caches that the response was selected based on specific request headers, so the cache must consider those headers when deciding whether a stored response can serve a future request.
 
-```
+```http
 Vary: Accept-Encoding, Accept-Language
 ```
 
@@ -47,7 +47,7 @@ Specifies a URL that the client should use instead of (or in addition to) the or
 - **Redirects** (`3xx` responses) — indicates where the client should go next. See [URL Redirection](12-http-redirection.md) for details on permanent, temporary, and special redirects.
 - **Resource creation** (`201 Created`) — indicates the URL of the newly created resource.
 
-```
+```http
 Location: https://www.example.com/new-page
 Location: /relative/path
 ```
@@ -66,7 +66,7 @@ Tells the client when it should try the request again. It appears in responses w
 
 The value can be a number of seconds or an absolute date:
 
-```
+```http
 Retry-After: 120
 Retry-After: Fri, 07 Nov 2025 23:59:59 GMT
 ```
@@ -79,13 +79,13 @@ Several response headers are central to the HTTP caching mechanism. They are int
 
 **`Age`** — reports how many seconds the response has been sitting in a cache since it was generated or last validated by the origin server. A value of `0` typically means the response was just fetched.
 
-```
+```http
 Age: 1200
 ```
 
 **`ETag`** — a server-generated identifier for a specific version of a resource. ETags come in two forms: a **strong** ETag (e.g., `"abc123"`) guarantees byte-for-byte equality, while a **weak** ETag (prefixed with `W/`, e.g., `W/"abc123"`) indicates semantic equivalence. Caches use ETags in conditional requests via `If-None-Match`.
 
-```
+```http
 ETag: "737060cd8c284d8af7ad3082f209582d"
 ```
 
@@ -93,7 +93,7 @@ ETag: "737060cd8c284d8af7ad3082f209582d"
 
 Indicates whether the server supports **range requests** for the resource, allowing clients to request specific byte ranges (useful for resuming downloads or fetching parts of large files):
 
-```
+```http
 Accept-Ranges: bytes
 Accept-Ranges: none
 ```
@@ -109,7 +109,7 @@ Accept-Ranges: none
 
 **`WWW-Authenticate`** — included in a `401 Unauthorized` response. It specifies the authentication scheme the client must use to access the resource.
 
-```
+```http
 WWW-Authenticate: Basic realm="Example"
 ```
 
@@ -121,7 +121,7 @@ WWW-Authenticate: Basic realm="Example"
 
 Sends one or more cookies from the server to the client. The client stores them and includes them in subsequent requests via the `Cookie` header.
 
-```
+```http
 Set-Cookie: sessionId=abc123; Path=/; HttpOnly; Secure
 ```
 

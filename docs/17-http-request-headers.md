@@ -32,7 +32,7 @@ The [previous chapter](16-http-general-headers.md) covered general headers. This
 
 The `Accept`, `Accept-Encoding`, `Accept-Language`, and `Accept-Charset` headers allow the client to express preferences for the response format. The server uses these headers to select the best representation of the requested resource.
 
-```
+```http
 Accept: text/html, application/json
 Accept-Encoding: gzip, br
 Accept-Language: en-US, fr;q=0.5
@@ -53,7 +53,7 @@ These headers are primarily used for **cache validation**. A cache sends them to
 - **`If-Modified-Since`** — proceed only if the resource has been modified after the specified date.
 - **`If-None-Match`** — proceed only if the resource's ETag does not match any of the specified values.
 
-```
+```http
 If-Modified-Since: Sat, 29 Oct 1994 19:43:31 GMT
 If-None-Match: "abc123", "def456"
 ```
@@ -67,7 +67,7 @@ These headers are used for **safe updates** — preventing a client from acciden
 - **`If-Match`** — proceed only if the resource's current ETag matches one of the specified values.
 - **`If-Unmodified-Since`** — proceed only if the resource has not been modified after the specified date.
 
-```
+```http
 If-Match: "bfc13a64729c4290ef5b2c2730249c88ca92d82d"
 If-Unmodified-Since: Sat, 29 Oct 1994 19:43:31 GMT
 ```
@@ -86,7 +86,7 @@ Used in combination with the `Range` header to resume an interrupted download. `
 
 Presents credentials to the **origin server** to access a protected resource. The server typically triggers this by responding with `401 Unauthorized` and a `WWW-Authenticate` header indicating the required authentication scheme.
 
-```
+```http
 Authorization: Basic YWxhZGRpbjpvcGVuc2VzYW1l
 ```
 
@@ -100,7 +100,7 @@ Similar to `Authorization`, but presents credentials to a **proxy server**. The 
 
 Sends cookies previously stored by the server via the `Set-Cookie` response header. Cookies are sent as a semicolon-separated list of name-value pairs:
 
-```
+```http
 Cookie: PHPSESSID=298zf09hf012fh2; csrftoken=u32t4o3tb3gg43; _gat=1
 ```
 
@@ -110,7 +110,7 @@ Cookie: PHPSESSID=298zf09hf012fh2; csrftoken=u32t4o3tb3gg43; _gat=1
 
 Specifies the target host and optional port number for the request. This header is required in all HTTP/1.1 requests and allows multiple websites to be served from the same IP address (**virtual hosting**).
 
-```
+```http
 Host: www.example.com
 Host: www.example.com:8080
 ```
@@ -121,7 +121,7 @@ If the port is omitted, the default for the scheme is assumed (80 for HTTP, 443 
 
 Identifies the client software making the request — typically the browser name and version. Servers use this for logging, analytics, and occasionally to tailor responses for specific clients.
 
-```
+```http
 User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:12.0) Gecko/20100101 Firefox/12.0
 ```
 
@@ -131,7 +131,7 @@ Other types of user agents include search engine crawlers, mobile apps, and comm
 
 Indicates behavior the client expects from the server. The only standardized value is `100-continue`, which asks the server to confirm it is willing to accept the request body before the client sends it. This is useful for large uploads — the client can avoid sending a large body only to have it rejected.
 
-```
+```http
 PUT /upload/video.mp4 HTTP/1.1
 Host: example.com
 Content-Type: video/h264
@@ -145,7 +145,7 @@ The server responds with `100 Continue` to signal the client should proceed, or 
 
 Requests that the server send only a portion of the resource, specified as one or more byte ranges. This is commonly used to **resume interrupted downloads** or to fetch parts of a large file.
 
-```
+```http
 Range: bytes=200-1000
 Range: bytes=200-1000, 2000-6576, 19000-
 ```
@@ -156,7 +156,7 @@ If the range is valid, the server responds with `206 Partial Content` and the re
 
 Contains the e-mail address of the human user or operator responsible for the request. This header is primarily used by automated agents (such as web crawlers) so that server administrators can contact the operator if the agent causes problems.
 
-```
+```http
 From: webmaster@example.org
 ```
 
@@ -166,7 +166,7 @@ From: webmaster@example.org
 
 Identifies the URL of the page that linked to the current request. When a user clicks a link on page A to load page B, the request for page B includes `Referer: <URL of page A>`. This is useful for analytics and logging.
 
-```
+```http
 Referer: https://en.wikipedia.org/wiki/Main_Page
 ```
 
@@ -178,7 +178,7 @@ The `Referer` header is not included when the user types a URL directly into the
 
 Identifies the **origin** (scheme, host, and optional port) of the request. Browsers add this header automatically for cross-origin requests and certain same-origin requests (such as `POST`). Unlike `Referer`, it does not include the path.
 
-```
+```http
 Origin: https://www.example.com
 ```
 
@@ -188,7 +188,7 @@ The `Origin` header is a key part of the **Cross-Origin Resource Sharing (CORS)*
 
 Indicates which transfer encodings the client is willing to accept, and whether it supports trailers in chunked responses. This is a hop-by-hop header.
 
-```
+```http
 TE: trailers, deflate
 ```
 
@@ -198,7 +198,7 @@ The value `trailers` signals that the client can process trailer fields appended
 
 Limits the number of times a request can be forwarded through intermediaries. It is used only with the `TRACE` and `OPTIONS` methods to diagnose forwarding paths or detect loops. Each intermediary decrements the value by one; when it reaches zero, the intermediary responds directly instead of forwarding.
 
-```
+```http
 Max-Forwards: 10
 ```
 

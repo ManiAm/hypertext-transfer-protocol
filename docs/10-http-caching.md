@@ -176,7 +176,7 @@ This distinction matters for caching because a cache stores a response and later
 
 The `Cache-Control` header is the primary mechanism for controlling caching behavior in HTTP. It carries one or more comma-separated **directives** — short instructions that tell caches what they may or must do with a response:
 
-```
+```http
 Cache-Control: public, max-age=3600
 ```
 
@@ -200,7 +200,7 @@ These are sent by the **server** to control how caches store and serve its respo
 
 The distinction between `max-age` and `s-maxage` is useful when browsers and shared caches should cache for different durations:
 
-```
+```http
 Cache-Control: public, max-age=600, s-maxage=3600
 ```
 
@@ -241,7 +241,7 @@ When a cache needs to determine how long a response is fresh, it uses the first 
 
 A response is considered fresh when:
 
-```
+```text
 freshness_lifetime > current_age
 ```
 
@@ -255,7 +255,7 @@ While `Cache-Control` is the primary caching mechanism, several other headers pl
 
 **`Age`** — tells the recipient how many seconds the response has been sitting in caches since it was generated or last validated by the origin server. Caches add this header when forwarding a stored response so the next recipient can calculate how much freshness remains. For example:
 
-```
+```http
 Cache-Control: max-age=3600
 Age: 1200
 ```

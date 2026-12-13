@@ -15,7 +15,7 @@ All HTTP communication consists of **messages**, of which there are exactly two 
 
 Both request and response messages follow a common structure called the **generic message format**:
 
-```
+```text
 <start-line>
 <zero or more header fields>
 <empty-line>
@@ -40,7 +40,7 @@ A request message asks the server to perform an action. Requests can be triggere
 
 The request message format is:
 
-```
+```text
 <request-line>
 <headers>
 <empty-line>
@@ -53,13 +53,13 @@ The request message format is:
 
 The first line of a request message is the **request line**. It contains three elements:
 
-```
+```text
 <method> <request-target> <HTTP-version>
 ```
 
 **Example:**
 
-```
+```http
 GET /index.html HTTP/1.1
 ```
 
@@ -78,14 +78,14 @@ Each element serves a distinct purpose:
 
     The most common is the **origin-form**, which contains only the path and query portion of the [URL](01-world-wide-web.md#uniform-resource-identifiers-uris). For example, if the user enters `http://www.example.com:8080/docs/page.html`, the request target contains only `/docs/page.html`, while the host information goes in the `Host` header:
 
-    ```
+    ```http
     GET /docs/page.html HTTP/1.1
     Host: www.example.com:8080
     ```
 
     The **absolute-form** is used in requests to a [forward proxy](09-http-intermediaries.md#forward-proxy), so the proxy knows which server to contact:
 
-    ```
+    ```http
     GET http://www.example.com:8080/docs/page.html HTTP/1.1
     ```
 
@@ -111,7 +111,7 @@ For each request, the server normally sends a **final response** indicating the 
 
 The response message format is:
 
-```
+```text
 <status-line>
 <headers>
 <empty-line>
@@ -124,13 +124,13 @@ The response message format is:
 
 The first line of a response message is the **status line**. It contains two required elements and an optional reason phrase:
 
-```
+```text
 <HTTP-version> <status-code> [<reason-phrase>]
 ```
 
 **Example:**
 
-```
+```http
 HTTP/1.1 200 OK
 ```
 
@@ -162,7 +162,7 @@ The following shows a simple HTTP/1.1 exchange — a client requesting a Web pag
 
 **Request:**
 
-```
+```http
 GET /index.html HTTP/1.1
 Host: www.example.com
 Accept: text/html
@@ -170,7 +170,7 @@ Accept: text/html
 
 **Response:**
 
-```
+```http
 HTTP/1.1 200 OK
 Content-Type: text/html
 Content-Length: 88

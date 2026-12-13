@@ -14,29 +14,39 @@ Make sure that Docker Engine is installed on your operating system. Docker is av
 
 Use the `docker pull` command to download the Nginx image:
 
-    docker pull nginx:1.30.8
+```bash
+docker pull nginx:1.30.8
+```
 
 Other pull variants are also available:
 
 - Pull the latest mainline version (not pinned — may change over time):
 
-      $ docker pull nginx
+  ```bash
+  docker pull nginx
+  ```
 
 - Pull a minimal Alpine-based version:
 
-      $ docker pull nginx:1.30.8-alpine
+  ```bash
+  docker pull nginx:1.30.8-alpine
+  ```
 
     The `alpine` variants use Alpine Linux — a minimal Linux distribution popular for smaller Docker images.
 
 Use the `docker run` command to start an Nginx container:
 
-    docker run --name my-nginx -d -p 8080:80 nginx:1.30.8
+```bash
+docker run --name my-nginx -d -p 8080:80 nginx:1.30.8
+```
 
 Note that the `-p 8080:80` flag forwards port 8080 on the host to port 80 inside the container.
 
 Use the `docker ps` command to check if the `my-nginx` container is running:
 
-    docker ps
+```bash
+docker ps
+```
 
 Access the Nginx web server by visiting http://localhost:8080.
 
@@ -46,13 +56,17 @@ Access the Nginx web server by visiting http://localhost:8080.
 
 To check the default startup command (`CMD`) of the Nginx Docker image, use:
 
-    docker inspect nginx:1.30.8 | grep -A 5 '"Cmd"'
+```bash
+docker inspect nginx:1.30.8 | grep -A 5 '"Cmd"'
+```
 
-            "Cmd": [
-                "nginx",
-                "-g",
-                "daemon off;"
-            ],
+```text
+        "Cmd": [
+            "nginx",
+            "-g",
+            "daemon off;"
+        ],
+```
 
 By default, Nginx runs as a background **daemon** — it starts up, forks a worker process, and then the original process exits. That behavior is fine on a regular server, but inside a Docker container the main process (PID 1) must stay running in the foreground. If it exits, Docker considers the container stopped. The `daemon off;` directive keeps Nginx in the foreground so the container stays alive.
 
@@ -100,7 +114,9 @@ Note the `include /etc/nginx/conf.d/*.conf` directive — it loads additional co
 
 To verify which configurations are active, run:
 
-    nginx -T
+```bash
+nginx -T
+```
 
 This will output the entire configuration that Nginx is using, including all included files.
 
@@ -138,15 +154,19 @@ A key limitation of the `my-nginx` container described above is that any changes
 
 On the host machine, create a directory to store website files:
 
-    cd ~
-    mkdir nginx_dir
-    cd nginx_dir/
+```bash
+cd ~
+mkdir nginx_dir
+cd nginx_dir/
+```
 
 Inside this directory, create the following files:
 
-    nginx_dir/
-    │── index.html
-    │── default.conf
+```text
+nginx_dir/
+│── index.html
+│── default.conf
+```
 
 The `index.html` file serves as the main page of the Nginx web server:
 
@@ -181,11 +201,13 @@ server {
 
 Start the `my-nginx` container and mount the newly created directory as a volume:
 
-    docker run --name my-nginx \
-        -v $(pwd):/usr/share/nginx/html \
-        -v $(pwd)/default.conf:/etc/nginx/conf.d/default.conf \
-        -d -p 8080:80 \
-        nginx:1.30.8
+```bash
+docker run --name my-nginx \
+    -v $(pwd):/usr/share/nginx/html \
+    -v $(pwd)/default.conf:/etc/nginx/conf.d/default.conf \
+    -d -p 8080:80 \
+    nginx:1.30.8
+```
 
 Access the Nginx web server by visiting http://localhost:8080.
 
@@ -229,7 +251,7 @@ The `nginx.conf` shown above contains two directives — `worker_processes` and 
 
 When Nginx starts, it creates two kinds of processes:
 
-```
+```text
                     ┌── Worker 1  (handles client connections)
 Master process ─────┼── Worker 2  (handles client connections)
                     └── Worker 3  (handles client connections)
@@ -319,7 +341,7 @@ events {
 
 The theoretical maximum total connections is:
 
-```
+```text
 max connections = worker_processes × worker_connections
 ```
 
@@ -329,7 +351,7 @@ In practice, the actual capacity may be lower due to operating system limits on 
 
 When Nginx acts as a reverse proxy, each actively proxied request uses **two** connection slots — one from the client to Nginx, and one from Nginx to the backend server. So the theoretical client capacity is roughly half:
 
-```
+```text
 max clients (reverse proxy) ≈ worker_processes × worker_connections / 2
 ```
 

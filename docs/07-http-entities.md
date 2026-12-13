@@ -21,7 +21,7 @@ Although HTTP borrows concepts from MIME, HTTP messages are **not** required to 
 
 When a server sends a response body — say, a web page or an image — the recipient needs to know what kind of data it is. This is where **media types** come in. A media type (also called a MIME type) is a standardized label that describes the content. It consists of a **type** (the broad category) and a **subtype** (the specific format), optionally followed by parameters:
 
-```
+```text
 <type>/<subtype> [; parameter1 ; parameter2 … ; parameterN ]
 ```
 
@@ -44,7 +44,7 @@ Media types appear in two key headers:
 
 Here, the server is sending an HTML page (`Content-Type`), and the client had indicated it would accept either HTML or JSON (`Accept`):
 
-```
+```http
 Content-Type: text/html; charset=UTF-8
 Accept: text/html, application/json
 ```
@@ -93,7 +93,7 @@ A **content encoding** compresses or transforms the content itself. It stays in 
 
 The server declares what encoding it used with the `Content-Encoding` header. The client tells the server which encodings it can handle using the `Accept-Encoding` request header:
 
-```
+```http
 Accept-Encoding: gzip, deflate, br
 Content-Encoding: gzip
 ```
@@ -136,7 +136,7 @@ The most important transfer encoding is `chunked`, which lets the server send a 
 
 When `chunked` is combined with other transfer codings, `chunked` must be the **final** coding. This is because chunking is what gives the recipient the ability to find the boundaries of each piece — if another encoding were applied after chunking, those boundaries would be lost.
 
-```
+```http
 Transfer-Encoding: chunked
 Transfer-Encoding: gzip, chunked
 ```
@@ -157,7 +157,7 @@ You may have noticed that `gzip` (and `deflate`) appear in both the content enco
 
 What if both are present at the same time?
 
-```
+```http
 Content-Encoding: gzip
 Transfer-Encoding: gzip, chunked
 ```
@@ -166,7 +166,7 @@ This means the content is gzip-compressed **twice** — once as a content encodi
 
 The realistic and common combination is:
 
-```
+```http
 Content-Encoding: gzip
 Transfer-Encoding: chunked
 ```
@@ -203,7 +203,7 @@ Chunked transfer encoding solves both problems. Instead of sending the body all 
 
 In the format below, `\r\n` represents the CRLF (carriage return + line feed) that terminates each line on the wire:
 
-```
+```text
 <chunk-size-in-hex>\r\n
 <chunk-data>\r\n
 ...more chunks...
@@ -213,7 +213,7 @@ In the format below, `\r\n` represents the CRLF (carriage return + line feed) th
 
 Optionally, **trailer fields** — headers the sender could not compute until the body was fully generated (such as a content digest) — may appear between the zero-length chunk and the final empty line:
 
-```
+```text
 0\r\n
 <trailer-field>\r\n
 \r\n
@@ -235,7 +235,7 @@ To see the difference chunking makes, consider a server that runs a script retur
 
 **Without chunking** — the server buffers everything, then sends it with `Content-Length`:
 
-```
+```http
 HTTP/1.1 200 OK
 Date: Mon, 22 Mar 2004 11:15:03 GMT
 Content-Type: text/html
@@ -246,7 +246,7 @@ Content-Length: 129
 
 **With chunking** — the server sends pieces as soon as they are ready:
 
-```
+```http
 HTTP/1.1 200 OK
 Date: Mon, 22 Mar 2004 11:15:03 GMT
 Content-Type: text/html

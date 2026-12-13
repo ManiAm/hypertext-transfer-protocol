@@ -54,7 +54,7 @@ The client can include any combination of these headers. If a header is omitted,
 
 The `Accept` header tells the server which **media types** the client is willing to receive. It is the primary mechanism for selecting among different representations of a resource.
 
-```
+```http
 Accept: text/html, application/json
 ```
 
@@ -72,7 +72,7 @@ If the `Accept` header is omitted, the server assumes the client will accept any
 
 The `Accept-Encoding` header tells the server which **compression algorithms** the client supports. Unlike the other `Accept` headers, this does not select a different representation — the content stays the same, but the server may compress it before sending to save bandwidth.
 
-```
+```http
 Accept-Encoding: gzip, deflate, br
 ```
 
@@ -92,7 +92,7 @@ If the server cannot satisfy the client's encoding preferences, it should send t
 
 The `Accept-Language` header tells the server which **human languages** the client prefers. Languages are identified by short tags — for example, `en` for English, `en-US` for American English, or `fr` for French.
 
-```
+```http
 Accept-Language: en-US, en, fr
 ```
 
@@ -108,7 +108,7 @@ If the `Accept-Language` header is omitted, the server assumes the client has no
 
 The `Accept-Charset` header tells the server which **character encodings** the client can handle — for example, UTF-8, ISO-8859-1, or Shift_JIS.
 
-```
+```http
 Accept-Charset: utf-8, iso-8859-1;q=0.5
 ```
 
@@ -144,7 +144,7 @@ A q-value is written as `;q=` followed by a number. The higher the number, the s
 
 Here is an example using `Accept-Language`:
 
-```
+```http
 Accept-Language: en, es;q=0.7, fr;q=0.3, de;q=0
 ```
 
@@ -163,7 +163,7 @@ Wildcards let the client say "anything else" as a fallback. The `*` symbol means
 
 Combining wildcards with quality values gives the client fine-grained control:
 
-```
+```http
 Accept: text/html, text/*;q=0.6, */*;q=0.1
 ```
 

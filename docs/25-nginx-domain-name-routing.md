@@ -12,21 +12,27 @@ This is called **virtual hosting** — one server, one IP address, multiple webs
 
 Create a working directory:
 
-    mkdir nginx-vhosts
-    cd nginx-vhosts
+```bash
+mkdir nginx-vhosts
+cd nginx-vhosts
+```
 
 Inside this directory, create the following structure:
 
-    nginx-vhosts/
-    ├── default.conf
-    ├── blog/
-    │   └── index.html
-    └── shop/
-        └── index.html
+```text
+nginx-vhosts/
+├── default.conf
+├── blog/
+│   └── index.html
+└── shop/
+    └── index.html
+```
 
 Create the content directories and files:
 
-    mkdir blog shop
+```bash
+mkdir blog shop
+```
 
 ```html
 <!-- blog/index.html -->
@@ -88,11 +94,13 @@ How it works:
 
 ## Running the Container
 
-    docker run -d --name nginx-vhosts -p 8088:80 \
-        -v "$(pwd)/blog:/usr/share/nginx/blog:ro" \
-        -v "$(pwd)/shop:/usr/share/nginx/shop:ro" \
-        -v "$(pwd)/default.conf:/etc/nginx/conf.d/default.conf:ro" \
-        nginx:1.30.8
+```bash
+docker run -d --name nginx-vhosts -p 8088:80 \
+    -v "$(pwd)/blog:/usr/share/nginx/blog:ro" \
+    -v "$(pwd)/shop:/usr/share/nginx/shop:ro" \
+    -v "$(pwd)/default.conf:/etc/nginx/conf.d/default.conf:ro" \
+    nginx:1.30.8
+```
 
 ## Testing
 
@@ -136,8 +144,10 @@ This works because curl connects to `localhost:8088` (which reaches Nginx) and s
 
 If you want to use the actual domain names in the URL (as a browser would), you need your system to resolve `blog.local` and `shop.local` to `127.0.0.1`. Add these lines to `/etc/hosts`:
 
-    127.0.0.1 blog.local
-    127.0.0.1 shop.local
+```text
+127.0.0.1 blog.local
+127.0.0.1 shop.local
+```
 
 Now you can use the domain names directly:
 
