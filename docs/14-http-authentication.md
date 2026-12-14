@@ -40,8 +40,6 @@ Most web servers allow administrators to restrict access based on the client's I
 
 Host-based access control can complement authentication but should not replace it. It restricts access based on network identity or location rather than authenticating individual users.
 
-
-
 ## Basic Authentication
 
 Basic authentication (defined in RFC 7617) is the simplest HTTP authentication scheme. The client sends the username and password encoded in Base64. The password is sent directly — it is encoded but not protected.
@@ -50,7 +48,7 @@ Basic authentication (defined in RFC 7617) is the simplest HTTP authentication s
 
 **Step 1** — The client requests a protected resource. The browser does not know the page requires authentication, so it sends a normal request:
 
-```
+```http
 GET /admin/dashboard HTTP/1.1
 Host: www.example.com
 ```
@@ -87,10 +85,6 @@ Once the server accepts the credentials, the browser remembers them. For every s
 - **Vulnerable to replay attacks** — An attacker who captures the `Authorization` header can resend it to gain access. The server cannot distinguish the replayed request from a legitimate one.
 
 Digest authentication was designed to solve both of these problems — it never sends the password, and it uses a nonce to make each authentication exchange unique.
-
-> **Note:** Despite these limitations, Basic authentication is still used today — but almost always over **HTTPS**. The TLS (Transport Layer Security) encryption layer protects the credentials in transit, addressing both weaknesses. Without HTTPS, Basic authentication should be considered insecure.
-
-
 
 ## Digest Authentication
 
@@ -164,13 +158,17 @@ Notice that the password never appears in this header. The server receives every
 HTTP/1.1 200 OK
 ```
 
-Once the server accepts the credentials, the browser remembers them — just like with Basic authentication. For every subsequent request to the same protection space, the browser recomputes the digest (incrementing the nonce count each time) and attaches the `Authorization` header automatically. The user does not see another login prompt. This continues until the browser is closed, the credentials are cleared, or the server's nonce expires and a new challenge is issued.
+As with Basic authentication, the browser remembers the accepted credentials and automatically attaches the `Authorization` header to subsequent requests within the same protection space — the user does not see another login prompt. The difference is that the browser recomputes the digest for each request, incrementing the nonce count each time. This continues until the browser is closed, the credentials are cleared, or the server's nonce expires and a new challenge is issued.
 
 <img src="../pics/auth-digest.png" alt="Digest authentication challenge-response flow between client and server" width="650">
 
 > **Note:** The short nonces and weak password in this example are intentionally simplified for educational purposes. Production implementations should use appropriately generated nonces and strong passwords.
 
-### Comparison with Basic Authentication
+### Limitations
+
+- **Credential verifier compromise** — The server does not store the raw password. Instead, it stores a hash derived from the username, realm, and password — for example, `SHA-256(rolf:Admin Area:test)`. However, if an attacker steals these stored hashes, they can use them directly to impersonate users without needing to know the original password. The realm is included in the hash so that a breach on one realm does not automatically compromise the same user on a different realm, but the exposed realm is fully compromised.
+
+## Basic vs Digest Authentication
 
 | Property | Basic | Digest |
 | --- | --- | --- |
@@ -184,13 +182,6 @@ Once the server accepts the credentials, the browser remembers them — just lik
 
 > **Note:** Both Basic and Digest authentication transmit information that can be exploited without TLS. Basic sends the password in a recoverable form. Digest does not send the password, but an attacker who captures a Digest exchange can mount an offline dictionary attack by guessing passwords and comparing the resulting hash against the captured value. HTTPS is recommended for both.
 
-### Limitations
-
-- **Credential verifier compromise** — The server does not store the raw password. Instead, it stores a hash derived from the username, realm, and password — for example, `SHA-256(rolf:Admin Area:test)`. However, if an attacker steals these stored hashes, they can use them directly to impersonate users without needing to know the original password. The realm is included in the hash so that a breach on one realm does not automatically compromise the same user on a different realm, but the exposed realm is fully compromised.
-
-Digest authentication is rarely used in modern web applications. Most modern websites use HTTPS to encrypt the connection and handle login through application-level mechanisms — such as a login form that creates a session cookie, or token-based authentication (e.g., OAuth). Where Basic authentication is still used (for example, in internal APIs), it should always be protected by HTTPS. For a full explanation of how TLS and HTTP authentication work at different layers and complement each other, see [Securing Web Traffic](15-http-security.md).
-
-
 ## Server Authentication
 
 Both Basic and Digest authentication share a fundamental limitation: **neither gives the client a strong way to verify the server's identity**. In both cases, the client proves who it is to the server (by sending a password or a hash), but the server does not prove who it is to the client. This means that without HTTPS, a man-in-the-middle attacker could impersonate the server, present the same authentication challenge, and collect the client's credentials or digest response.
@@ -198,7 +189,6 @@ Both Basic and Digest authentication share a fundamental limitation: **neither g
 Digest authentication takes a small step toward addressing this. After the client authenticates, the server can include an `rspauth` value in the `Authentication-Info` response header. This value proves that the server also knows the password — a form of mutual authentication. However, `rspauth` is optional, and even when present, it only proves shared knowledge of the password. It does not verify the server's identity the way an HTTPS certificate does (where a trusted Certificate Authority confirms the server is who it claims to be).
 
 For this reason, HTTPS is recommended for both schemes. TLS encrypts the connection *and* authenticates the server, closing the gap that neither Basic nor Digest can fill on their own.
-
 
 ## Authentication with Proxy Servers
 
@@ -214,8 +204,6 @@ If the **proxy itself** needs to authenticate the client (before forwarding the 
 Both authentication layers can coexist in the same exchange — the client may need to authenticate with both the proxy and the origin server.
 
 Proxy authentication applies to the specific proxy hop, whereas origin authentication applies to the destination resource. A proxy consumes the `Proxy-Authorization` credentials intended for itself rather than forwarding them to the origin server.
-
-
 
 ## Caching and Authentication
 
@@ -247,6 +235,56 @@ Cache-Control: private, no-store
 ```
 
 This tells every cache along the path: do not store this response. Only the user who requested it should see it.
+
+
+## Authentication Beyond Basic and Digest
+
+Basic and Digest authentication are part of the HTTP specification, but neither is widely used on the modern web.
+
+**Digest authentication** is rarely used today. It was designed to solve Basic authentication's most critical weakness — sending the password over the network — but it introduced significant complexity (nonces, nonce counts, challenge-response hashing) and still required the server to store credential verifiers that, if stolen, could be used directly to impersonate users. Once HTTPS became standard, the problem Digest was designed to solve — protecting the password in transit — was already handled by TLS at the transport layer. The added complexity was no longer worth the trade-off.
+
+**Basic authentication** is still used in some cases — primarily for machine-to-machine communication such as internal APIs, CI/CD webhooks, and service accounts — but always over HTTPS. It is simple to implement and adequate when both endpoints are controlled by the same organization. However, it is poorly suited for user-facing web applications: the browser shows a plain system dialog with no customization, there is no built-in logout mechanism, and there is no way to add features like "remember me," account lockout, or multi-factor authentication.
+
+Modern web infrastructures use **application-level** authentication mechanisms instead — approaches that are not defined in the HTTP specification itself, but are built on top of standard HTTP features like cookies and headers. The two most common are **form-based authentication** (for browser-facing applications) and **token-based authentication** (for APIs, mobile apps, and distributed systems).
+
+### Form-Based Authentication
+
+The most common approach for browser-facing applications is **form-based authentication**:
+
+1. The application serves an HTML login form.
+2. The user submits their username and password via a POST request (as form data, not in the `Authorization` header).
+3. The server verifies the credentials and, if valid, creates a **session** — storing the user's identity either in a signed cookie or in server-side storage (such as Redis or a database).
+4. The browser includes the session cookie with every subsequent request, so the server knows who is logged in without asking for the password again.
+5. To log out, the user submits a request that clears the session.
+
+This approach gives the application full control over the user experience — custom login pages, error messages, "remember me" checkboxes, password reset flows, multi-factor authentication, and account lockout policies. None of this is possible with Basic or Digest authentication.
+
+For a working example of form-based authentication in a Flask application, see [Flask-Login](https://github.com/ManiAm/web-applications/blob/master/docs/11_flask_login.md).
+
+### Token-Based Authentication
+
+For APIs, mobile applications, and distributed systems, **token-based authentication** is the standard approach. Instead of a session cookie, the server issues a **token** — typically a JSON Web Token (JWT) or an opaque access token — after the client authenticates. The client includes this token in the `Authorization` header on subsequent requests:
+
+```http
+Authorization: Bearer eyJhbGciOiJIUzI1NiIs...
+```
+
+This reuses the HTTP `Authorization` header, but with the **Bearer** scheme rather than Basic or Digest. The token is self-contained (in the case of JWT) or references server-side state (in the case of opaque tokens). Token-based authentication is the foundation of protocols like **OAuth 2.0** and **OpenID Connect**, which handle delegated authorization and federated identity across services.
+
+> **Note:** Browser-based applications that talk to their own same-origin backend typically use session cookies rather than Bearer tokens — cookies are simpler and more secure against XSS. Bearer tokens are most useful when the client and API are on different origins, when there is no browser cookie jar (mobile apps), or when multiple independent services need to verify identity without sharing a session store (microservices).
+
+### Comparison
+
+| Property | Basic / Digest | Form-based (session cookie) | Token-based (Bearer) |
+|---|---|---|---|
+| Defined in HTTP spec | Yes | No — application-level | Partially (Bearer scheme in RFC 6750) |
+| Login UI | Browser's native dialog | Custom HTML form | Varies (login page, API call, OAuth flow) |
+| Credentials sent | On every request | Once at login | Once to obtain the token |
+| State maintained via | `Authorization` header (re-sent each time) | Session cookie | `Authorization: Bearer` header |
+| Logout support | No built-in mechanism | Yes (clear session) | Yes (revoke or expire token) |
+| Typical use case | Internal APIs, service accounts | Browser-based web applications | APIs, mobile apps, microservices, cross-origin SPAs |
+
+Where Basic authentication is still used (for example, in internal APIs), it should always be protected by HTTPS. For a full explanation of how TLS and HTTP authentication work at different layers and complement each other, see [Securing Web Traffic](15-http-security.md).
 
 ---
 
